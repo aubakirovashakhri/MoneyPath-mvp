@@ -1,0 +1,1082 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0b1020">
+  <title>MoneyPath — MVP</title>
+
+  <!-- Icons -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <!-- Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --card2:#0f1730;
+      --muted:#9fb0ff;
+      --text:#eef2ff;
+      --accent:#6ea8fe;
+      --accent2:#8b5cf6;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --line:rgba(255,255,255,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 800px at 15% 10%, rgba(139,92,246,.35), transparent 55%),
+                  radial-gradient(900px 700px at 80% 10%, rgba(110,168,254,.25), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+    .topbar{
+      display:flex;gap:14px;align-items:center;justify-content:space-between;
+      padding:14px 16px;border:1px solid var(--line);border-radius:16px;
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      backdrop-filter: blur(10px);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:40px;height:40px;border-radius:12px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display:grid;place-items:center;box-shadow:0 10px 30px rgba(110,168,254,.22);
+    }
+    .logo i{font-size:18px}
+    .brand h1{font-size:16px;margin:0}
+    .brand small{display:block;color:rgba(238,242,255,.7);margin-top:2px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    button,.btn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 12px;border-radius:12px;
+      display:inline-flex;align-items:center;gap:8px;
+      transition:.15s;
+      user-select:none;
+      white-space:nowrap;
+    }
+    button:hover,.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.2)}
+    .btn-primary{
+      background: linear-gradient(135deg, rgba(139,92,246,.85), rgba(110,168,254,.85));
+      border-color:transparent;
+    }
+    select.header, input.header{
+      padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+      background:rgba(0,0,0,.25);color:var(--text);outline:none;
+      height:40px;
+    }
+    input.header{width:150px}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:16px;
+      margin-top:16px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      input.header{width:130px}
+    }
+    .card{
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      padding:16px;
+    }
+    .card h2{
+      margin:0 0 12px 0;font-size:14px;
+      letter-spacing:.3px;color:rgba(238,242,255,.85);
+      display:flex;align-items:center;gap:10px;
+    }
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .kpi{
+      flex:1;min-width:160px;
+      padding:12px;border-radius:14px;background:rgba(0,0,0,.15);
+      border:1px solid var(--line);
+    }
+    .kpi .label{color:rgba(238,242,255,.7);font-size:12px}
+    .kpi .value{font-size:22px;font-weight:700;margin-top:4px}
+    .kpi .sub{color:rgba(159,176,255,.9);font-size:12px;margin-top:2px}
+
+    .form{
+      display:grid;grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .form .full{grid-column:1 / -1}
+    label{font-size:12px;color:rgba(238,242,255,.75);display:block;margin:2px 0 6px}
+    input, select, textarea{
+      width:100%;
+      padding:10px 12px;border-radius:12px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.25);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:86px;resize:vertical}
+    .table{
+      width:100%;
+      border-collapse:separate;border-spacing:0 10px;
+    }
+    .table th{
+      text-align:left;font-size:12px;color:rgba(238,242,255,.7);
+      padding:0 10px;
+    }
+    .table td{
+      background:rgba(0,0,0,.18);
+      border:1px solid var(--line);
+      padding:10px;border-left:none;border-right:none;
+    }
+    .table tr td:first-child{border-left:1px solid var(--line);border-top-left-radius:12px;border-bottom-left-radius:12px}
+    .table tr td:last-child{border-right:1px solid var(--line);border-top-right-radius:12px;border-bottom-right-radius:12px}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;
+      font-size:12px;padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.05);
+    }
+    .pill.ok{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.12)}
+    .pill.warn{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.12)}
+    .pill.bad{border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.12)}
+    .muted{color:rgba(238,242,255,.7)}
+    .hr{height:1px;background:var(--line);margin:14px 0}
+    .two{
+      display:grid;grid-template-columns:1fr 1fr;gap:14px;
+    }
+    @media (max-width: 980px){ .two{grid-template-columns:1fr} }
+
+    .ai-box{
+      border:1px dashed rgba(110,168,254,.5);
+      background:rgba(110,168,254,.06);
+      border-radius:16px;padding:12px;
+    }
+    .ai-item{padding:10px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid var(--line);margin-top:10px}
+    .ai-item strong{display:flex;align-items:center;gap:8px}
+    .small{font-size:12px}
+    .right{display:flex;justify-content:flex-end}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono"; font-size:12px;
+      padding:2px 6px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+    .chat{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:rgba(0,0,0,.14);
+      overflow:hidden;
+    }
+    .chatlog{
+      max-height:300px;
+      overflow:auto;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .msg{
+      max-width:92%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      font-size:13px;
+      line-height:1.35;
+      white-space:pre-wrap;
+    }
+    .msg.user{
+      align-self:flex-end;
+      background:rgba(139,92,246,.15);
+      border-color:rgba(139,92,246,.35);
+    }
+    .msg.ai{
+      align-self:flex-start;
+      background:rgba(110,168,254,.12);
+      border-color:rgba(110,168,254,.35);
+    }
+    .chatbar{
+      display:flex;gap:8px;
+      padding:10px;
+      border-top:1px solid var(--line);
+      background:rgba(0,0,0,.12);
+    }
+    .chatbar input{
+      flex:1;
+      height:40px;
+      border-radius:12px;
+    }
+  </style>
+</head>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js");
+  }
+</script>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-route"></i></div>
+        <div>
+          <h1>MoneyPath <span class="kbd">MVP</span></h1>
+          <small>Budget • Goals • AI Insights • KZT/USD</small>
+        </div>
+      </div>
+
+      <div class="actions">
+        <select id="currencySel" class="header" title="Display currency">
+          <option value="KZT">KZT</option>
+          <option value="USD">USD</option>
+        </select>
+
+        <input id="usdRate" class="header" type="number" step="1" min="1" title="1 USD = ? KZT" placeholder="USD→KZT"/>
+
+        <button id="btnSeed" title="Демо-данные"><i class="fa-solid fa-wand-magic-sparkles"></i> Demo</button>
+        <button id="btnExport"><i class="fa-solid fa-file-export"></i> Export JSON</button>
+
+        <label class="btn" for="fileImport" style="margin:0">
+          <i class="fa-solid fa-file-import"></i> Import JSON
+        </label>
+        <input id="fileImport" type="file" accept="application/json" style="display:none"/>
+
+        <button id="btnReset"><i class="fa-solid fa-trash"></i> Reset</button>
+        <button class="btn-primary" id="btnAI"><i class="fa-solid fa-brain"></i> Run AI</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="card">
+        <h2><i class="fa-solid fa-gauge-high"></i> Dashboard</h2>
+        <div class="row" id="kpis"></div>
+
+        <div class="hr"></div>
+
+        <div class="two">
+          <div class="card" style="padding:14px;background:rgba(0,0,0,.14)">
+            <h2><i class="fa-solid fa-wallet"></i> Monthly Budget <span class="muted small">(stored in KZT)</span></h2>
+            <div class="form">
+              <div>
+                <label>Monthly income (KZT)</label>
+                <input type="number" id="income" placeholder="e.g. 300000" />
+              </div>
+              <div>
+                <label>Monthly budget limit (KZT)</label>
+                <input type="number" id="budgetLimit" placeholder="e.g. 250000" />
+              </div>
+              <div class="full right">
+                <button id="btnSaveBudget"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+              </div>
+              <div class="full muted small">
+                Tip: числа сохраняются в KZT. Переключатель сверху — только формат отображения.
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;background:rgba(0,0,0,.14)">
+            <h2><i class="fa-solid fa-bullseye"></i> Goals</h2>
+            <div class="form">
+              <div>
+                <label>Goal name</label>
+                <input id="goalName" placeholder="Emergency fund / Phone / Trip" />
+              </div>
+              <div>
+                <label>Target amount (KZT)</label>
+                <input type="number" id="goalTarget" placeholder="e.g. 500000" />
+              </div>
+              <div>
+                <label>Monthly contribution (KZT)</label>
+                <input type="number" id="goalMonthly" placeholder="e.g. 30000" />
+              </div>
+              <div>
+                <label>Priority</label>
+                <select id="goalPriority">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="full right">
+                <button id="btnAddGoal"><i class="fa-solid fa-plus"></i> Add goal</button>
+              </div>
+            </div>
+            <div id="goalsList" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="two">
+          <div class="card" style="padding:14px;background:rgba(0,0,0,.14)">
+            <h2><i class="fa-solid fa-receipt"></i> Add transaction <span class="muted small">(enter amount in KZT)</span></h2>
+
+            <div class="form">
+              <div>
+                <label>Type</label>
+                <select id="txType">
+                  <option value="expense" selected>Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </div>
+              <div>
+                <label>Amount (KZT)</label>
+                <input type="number" id="txAmount" placeholder="e.g. 12000" />
+              </div>
+              <div>
+                <label>Category</label>
+                <select id="txCategory">
+                  <option>Food</option>
+                  <option>Transport</option>
+                  <option>Shopping</option>
+                  <option>Bills</option>
+                  <option>Education</option>
+                  <option>Health</option>
+                  <option>Entertainment</option>
+                  <option>Loans</option>
+                  <option>Savings</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label>Date</label>
+                <input type="date" id="txDate" />
+              </div>
+              <div class="full">
+                <label>Note</label>
+                <input id="txNote" placeholder="e.g. groceries / taxi / subscription" />
+              </div>
+              <div class="full right">
+                <button id="btnAddTx"><i class="fa-solid fa-circle-plus"></i> Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;background:rgba(0,0,0,.14)">
+            <h2><i class="fa-solid fa-chart-pie"></i> Analytics</h2>
+            <canvas id="pie" height="180"></canvas>
+            <div class="hr"></div>
+            <canvas id="bar" height="160"></canvas>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="card" style="padding:14px;background:rgba(0,0,0,.14)">
+          <h2><i class="fa-solid fa-list"></i> Transactions</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Note</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="txTable"></tbody>
+          </table>
+          <div class="muted small">Данные хранятся в <span class="kbd">localStorage</span> браузера (MVP).</div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="card">
+        <h2><i class="fa-solid fa-brain"></i> AI Assistant</h2>
+
+        <div class="ai-box">
+          <div class="muted small">
+            <b>Offline</b> — умные правила (работает без интернета).<br/>
+            <b>Online</b> — подключение к AI через твой API endpoint (чтобы “отвечал на всё”).
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="form">
+            <div class="full">
+              <label>AI mode</label>
+              <select id="aiMode">
+                <option value="offline" selected>Offline (rules-based)</option>
+                <option value="api">Online (API) — requires endpoint</option>
+              </select>
+            </div>
+
+            <div class="full">
+              <label>API endpoint (only if Online)</label>
+              <input id="apiEndpoint" placeholder="e.g. https://your-server.com/ai" />
+              <div class="muted small">Важно: ключ AI нельзя хранить в браузере — делай сервер-прокси.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat -->
+        <div class="chat">
+          <div class="chatlog" id="chatLog"></div>
+          <div class="chatbar">
+            <input id="chatInput" placeholder="Спроси: как мне накопить 50 000 в месяц?"/>
+            <button class="btn-primary" id="btnSend"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <h2><i class="fa-solid fa-lightbulb"></i> Auto Insights</h2>
+        <div id="aiResults"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   MoneyPath MVP — State
+   BASE CURRENCY: KZT (stored)
+========================= */
+const LS_KEY = "moneypath_mvp_v2";
+
+const defaultState = {
+  settings: {
+    displayCurrency: "KZT", // KZT | USD
+    usdToKzt: 480          // 1 USD = 480 KZT
+  },
+  budget: { income: 0, limit: 0 }, // stored in KZT
+  goals: [],
+  tx: [] // amounts stored in KZT
+};
+
+let state = loadState();
+
+/* =========================
+   Helpers
+========================= */
+const $ = (id) => document.getElementById(id);
+
+function todayISO(){
+  const d = new Date();
+  const pad = (v)=> String(v).padStart(2,"0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function saveState(){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+function loadState(){
+  const raw = localStorage.getItem(LS_KEY);
+  if(!raw) return structuredClone(defaultState);
+  try{
+    const obj = JSON.parse(raw);
+    return Object.assign(structuredClone(defaultState), obj);
+  }catch{
+    return structuredClone(defaultState);
+  }
+}
+function uid(){
+  return Math.random().toString(16).slice(2) + Date.now().toString(16);
+}
+function escapeHtml(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;").replaceAll("<","&lt;")
+    .replaceAll(">","&gt;").replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* =========================
+   Currency (display only)
+========================= */
+function toDisplay(amountKzt){
+  const x = Number(amountKzt || 0);
+  const cur = state.settings?.displayCurrency || "KZT";
+  const rate = Number(state.settings?.usdToKzt || 480);
+  if(cur === "USD") return x / rate;
+  return x;
+}
+function fmtMoney(amountKzt){
+  const cur = state.settings?.displayCurrency || "KZT";
+  const v = toDisplay(amountKzt);
+  const opts = cur === "USD"
+    ? { style:"currency", currency:"USD", maximumFractionDigits:2 }
+    : { style:"currency", currency:"KZT", maximumFractionDigits:0 };
+  return v.toLocaleString("en-US", opts);
+}
+
+/* =========================
+   Seed Demo Data (KZT)
+========================= */
+function seed(){
+  state.budget.income = 300000;
+  state.budget.limit = 250000;
+  state.goals = [
+    { id: uid(), name:"Emergency fund", target:500000, monthly:30000, priority:"High" },
+    { id: uid(), name:"New phone", target:250000, monthly:15000, priority:"Medium" }
+  ];
+  state.tx = [
+    { id: uid(), type:"expense", amount:42000, category:"Food", date: todayISO(), note:"groceries magnum" },
+    { id: uid(), type:"expense", amount:12000, category:"Transport", date: todayISO(), note:"taxi" },
+    { id: uid(), type:"expense", amount:35000, category:"Shopping", date: todayISO(), note:"clothes" },
+    { id: uid(), type:"expense", amount:60000, category:"Loans", date: todayISO(), note:"installment" },
+    { id: uid(), type:"expense", amount:15000, category:"Entertainment", date: todayISO(), note:"cinema & coffee" },
+    { id: uid(), type:"income", amount:300000, category:"Other", date: todayISO(), note:"salary" },
+  ];
+  saveState();
+  renderAll();
+  chatSeed();
+}
+
+/* =========================
+   Calculations (KZT)
+========================= */
+function sumTx(filterFn){
+  return state.tx.filter(filterFn).reduce((a,t)=>a+Number(t.amount||0),0);
+}
+function expensesKzt(){
+  return sumTx(t=>t.type==="expense");
+}
+function incomesKzt(){
+  return sumTx(t=>t.type==="income");
+}
+function byCategory(){
+  const m = new Map();
+  for(const t of state.tx){
+    if(t.type!=="expense") continue;
+    m.set(t.category, (m.get(t.category)||0)+Number(t.amount||0));
+  }
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]);
+}
+function savingsRate(){
+  const inc = state.budget.income || incomesKzt();
+  if(!inc) return 0;
+  const sv = Math.max(0, inc - expensesKzt());
+  return sv/inc;
+}
+
+/* =========================
+   Charts (data in KZT)
+========================= */
+let pieChart, barChart;
+
+function renderCharts(){
+  const cat = byCategory();
+  const labels = cat.map(x=>x[0]);
+  const data = cat.map(x=>x[1]); // KZT
+
+  if(pieChart) pieChart.destroy();
+  if(barChart) barChart.destroy();
+
+  pieChart = new Chart($("pie"), {
+    type:"doughnut",
+    data:{ labels, datasets:[{ data }] },
+    options:{
+      plugins:{ legend:{ labels:{ color:"#eef2ff" } } },
+      cutout:"62%"
+    }
+  });
+
+  const inc = state.budget.income || incomesKzt();
+  const exp = expensesKzt();
+  const loans = sumTx(t=>t.type==="expense" && t.category==="Loans");
+  const sv = Math.max(0, inc - exp);
+  const needs = Math.max(0, exp - loans);
+
+  barChart = new Chart($("bar"), {
+    type:"bar",
+    data:{
+      labels:["Needs", "Loans", "Savings(est.)"],
+      datasets:[{ data:[needs, loans, sv] }]
+    },
+    options:{
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{ color:"#eef2ff" }, grid:{ color:"rgba(255,255,255,.08)" } },
+        y:{ ticks:{ color:"#eef2ff" }, grid:{ color:"rgba(255,255,255,.08)" } }
+      }
+    }
+  });
+}
+
+/* =========================
+   Render UI
+========================= */
+function renderKPIs(){
+  const inc = state.budget.income || incomesKzt();
+  const exp = expensesKzt();
+  const limit = Number(state.budget.limit||0);
+  const remaining = limit ? (limit - exp) : (inc - exp);
+  const rate = savingsRate();
+
+  const risk =
+    remaining < 0 ? {cls:"bad", icon:"fa-skull", txt:"Over budget"} :
+    (limit && remaining < (limit*0.1)) ? {cls:"warn", icon:"fa-triangle-exclamation", txt:"Near limit"} :
+    {cls:"ok", icon:"fa-circle-check", txt:"Healthy"};
+
+  $("kpis").innerHTML = `
+    <div class="kpi">
+      <div class="label"><i class="fa-solid fa-money-bill-wave"></i> Income (monthly)</div>
+      <div class="value">${fmtMoney(inc)}</div>
+      <div class="sub">stored in KZT</div>
+    </div>
+    <div class="kpi">
+      <div class="label"><i class="fa-solid fa-cart-shopping"></i> Expenses (total)</div>
+      <div class="value">${fmtMoney(exp)}</div>
+      <div class="sub">stored in KZT</div>
+    </div>
+    <div class="kpi">
+      <div class="label"><i class="fa-solid fa-piggy-bank"></i> Savings rate</div>
+      <div class="value">${Math.round(rate*100)}%</div>
+      <div class="sub">estimated</div>
+    </div>
+    <div class="kpi">
+      <div class="label"><i class="fa-solid fa-gauge"></i> Status</div>
+      <div class="value">
+        <span class="pill ${risk.cls}">
+          <i class="fa-solid ${risk.icon}"></i> ${risk.txt}
+        </span>
+      </div>
+      <div class="sub">Remaining: ${fmtMoney(remaining)}</div>
+    </div>
+  `;
+}
+
+function renderGoals(){
+  const box = $("goalsList");
+  if(!state.goals.length){
+    box.innerHTML = `<div class="muted small">No goals yet. Add one above.</div>`;
+    return;
+  }
+  box.innerHTML = state.goals.map(g=>{
+    const months = g.monthly ? Math.ceil(g.target / g.monthly) : "—";
+    return `
+      <div class="ai-item">
+        <strong><i class="fa-solid fa-bullseye"></i> ${escapeHtml(g.name)}
+          <span class="pill">${escapeHtml(g.priority)}</span>
+        </strong>
+        <div class="muted small">
+          Target: <b>${fmtMoney(g.target)}</b> • Monthly: <b>${fmtMoney(g.monthly)}</b> • ETA: <b>${months}</b> months
+        </div>
+        <div class="right" style="margin-top:8px">
+          <button data-del-goal="${g.id}"><i class="fa-solid fa-trash"></i> Remove</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+  box.querySelectorAll("[data-del-goal]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.getAttribute("data-del-goal");
+      state.goals = state.goals.filter(g=>g.id!==id);
+      saveState(); renderAll();
+    });
+  });
+}
+
+function renderTx(){
+  const tbody = $("txTable");
+  const rows = [...state.tx].sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+  if(!rows.length){
+    tbody.innerHTML = `<tr><td colspan="6" class="muted">No transactions yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(t=>{
+    const pillCls = t.type==="income" ? "ok" : "warn";
+    const sign = t.type==="income" ? "+" : "−";
+    return `
+      <tr>
+        <td>${escapeHtml(t.date||"")}</td>
+        <td><span class="pill ${pillCls}"><i class="fa-solid ${t.type==="income" ? "fa-arrow-up" : "fa-arrow-down"}"></i> ${escapeHtml(t.type)}</span></td>
+        <td>${escapeHtml(t.category||"")}</td>
+        <td><b>${sign} ${fmtMoney(t.amount)}</b></td>
+        <td class="muted">${escapeHtml(t.note||"")}</td>
+        <td class="right"><button data-del="${t.id}"><i class="fa-solid fa-xmark"></i></button></td>
+      </tr>
+    `;
+  }).join("");
+
+  tbody.querySelectorAll("[data-del]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.getAttribute("data-del");
+      state.tx = state.tx.filter(t=>t.id!==id);
+      saveState(); renderAll();
+    });
+  });
+}
+
+function renderAll(){
+  $("income").value = state.budget.income || "";
+  $("budgetLimit").value = state.budget.limit || "";
+  $("txDate").value = $("txDate").value || todayISO();
+
+  $("currencySel").value = state.settings.displayCurrency || "KZT";
+  $("usdRate").value = state.settings.usdToKzt || 480;
+
+  renderKPIs();
+  renderGoals();
+  renderTx();
+  renderCharts();
+}
+
+/* =========================
+   Offline AI (rules-based)
+========================= */
+const KEYWORDS = [
+  { re:/magnum|grocery|food|coffee|cafe|ресторан|еда|кофе/i, cat:"Food" },
+  { re:/taxi|bus|metro|transport|бензин|такси/i, cat:"Transport" },
+  { re:/netflix|spotify|subscription|подписк/i, cat:"Entertainment" },
+  { re:/rent| коммун|electric|internet|phone|связь|квартплат/i, cat:"Bills" },
+  { re:/clinic|pharmacy|аптека|врач|health/i, cat:"Health" },
+  { re:/course|school|book|учеб|курс|education/i, cat:"Education" },
+  { re:/installment|loan|credit|рассроч|кредит/i, cat:"Loans" },
+  { re:/shop|clothes|wildberries|shopping|одежд/i, cat:"Shopping" },
+];
+
+function autoCategorize(note){
+  if(!note) return null;
+  for(const k of KEYWORDS){
+    if(k.re.test(note)) return k.cat;
+  }
+  return null;
+}
+
+function detectAnomalies(){
+  const byCat = {};
+  for(const t of state.tx){
+    if(t.type!=="expense") continue;
+    (byCat[t.category] ||= []).push(Number(t.amount||0));
+  }
+  const anomalies = [];
+  for(const t of state.tx){
+    if(t.type!=="expense") continue;
+    const arr = byCat[t.category] || [];
+    if(arr.length < 3) continue;
+    const avg = arr.reduce((a,x)=>a+x,0)/arr.length;
+    if(Number(t.amount||0) > avg*2.2){
+      anomalies.push({ t, avg });
+    }
+  }
+  return anomalies.slice(0,5);
+}
+
+function proposeSplit(){
+  const inc = state.budget.income || incomesKzt();
+  if(!inc) return null;
+
+  const loans = sumTx(t=>t.type==="expense" && t.category==="Loans");
+  const baseNeedsPct = 0.55;
+  const baseSavingsPct = 0.20;
+  const baseGoalsPct = 0.10;
+  const baseFlexPct = 0.15;
+
+  const goalsOn = state.goals.length > 0;
+  let savingsPct = baseSavingsPct + (goalsOn ? 0 : 0.05);
+  let goalsPct = goalsOn ? baseGoalsPct : 0.00;
+
+  const loansPct = loans / inc;
+  let debtBoost = 0;
+  if(loansPct > 0.25) debtBoost = 0.10;
+  if(loansPct > 0.35) debtBoost = 0.15;
+
+  let needsPct = baseNeedsPct - debtBoost;
+  let flexPct = baseFlexPct;
+  let debtPct = 0.15 + debtBoost;
+
+  const total = needsPct + savingsPct + goalsPct + flexPct + debtPct;
+  needsPct /= total; savingsPct /= total; goalsPct /= total; flexPct /= total; debtPct /= total;
+
+  const alloc = (p)=> Math.round(inc*p);
+
+  return {
+    income: inc,
+    buckets: [
+      { name:"Needs", pct:needsPct, amount:alloc(needsPct) },
+      { name:"Debt/Loans", pct:debtPct, amount:alloc(debtPct) },
+      { name:"Savings", pct:savingsPct, amount:alloc(savingsPct) },
+      ...(goalsOn ? [{ name:"Goals", pct:goalsPct, amount:alloc(goalsPct) }] : []),
+      { name:"Flexible", pct:flexPct, amount:alloc(flexPct) },
+    ]
+  };
+}
+
+function offlineInsights(userQuestion){
+  const inc = state.budget.income || incomesKzt();
+  const exp = expensesKzt();
+  const limit = Number(state.budget.limit||0);
+
+  const insights = [];
+
+  if(limit){
+    const rem = limit - exp;
+    if(rem < 0) insights.push({
+      level:"bad",
+      title:"Over budget",
+      text:`You are over budget by ${fmtMoney(Math.abs(rem))}. Cut top-2 categories by 10–15% this month.`
+    });
+    else if(rem < limit*0.1) insights.push({
+      level:"warn",
+      title:"Near limit",
+      text:`Only ${fmtMoney(rem)} left until the limit. Reduce Shopping/Entertainment by ~20% to stay safe.`
+    });
+    else insights.push({
+      level:"ok",
+      title:"Budget is healthy",
+      text:`You have ${fmtMoney(rem)} remaining. You can add extra money to goals/savings.`
+    });
+  }
+
+  const top = byCategory().slice(0,3);
+  if(top.length){
+    insights.push({
+      level:"warn",
+      title:"Top spending categories",
+      text:`Top categories: ${top.map(x=>`${x[0]} (${fmtMoney(x[1])})`).join(", ")}. Cutting the top category by 10% = +${fmtMoney(Math.round(top[0][1]*0.1))}/month.`
+    });
+  }
+
+  const an = detectAnomalies();
+  if(an.length){
+    insights.push({
+      level:"warn",
+      title:"Unusual transactions detected",
+      text: an.map(a=>`${a.t.category}: ${fmtMoney(a.t.amount)} (avg ~${fmtMoney(Math.round(a.avg))}) • ${a.t.note||""}`).join(" | ")
+    });
+  }
+
+  if(state.goals.length && inc){
+    const totalGoals = state.goals.reduce((a,g)=>a+Number(g.monthly||0),0);
+    const free = Math.max(0, inc - exp);
+    if(totalGoals > free){
+      insights.push({
+        level:"bad",
+        title:"Goals exceed free cashflow",
+        text:`Goals require ${fmtMoney(totalGoals)}/month, but free cashflow is ~${fmtMoney(free)}. Reduce goals or cut expenses by ${fmtMoney(totalGoals - free)}.`
+      });
+    }else{
+      insights.push({
+        level:"ok",
+        title:"Goals are feasible",
+        text:`Goals take ${fmtMoney(totalGoals)}/month and fit within free cashflow ~${fmtMoney(free)}.`
+      });
+    }
+  }
+
+  const split = proposeSplit();
+  if(split){
+    insights.push({
+      level:"ok",
+      title:"Recommended money split",
+      text: split.buckets.map(b=>`${b.name}: ${Math.round(b.pct*100)}% (${fmtMoney(b.amount)})`).join(" • ")
+    });
+  }
+
+  if(userQuestion && userQuestion.trim()){
+    insights.push({
+      level:"ok",
+      title:"Quick answer",
+      text:`Start with: (1) cut your top category by 10%, (2) pause impulse spending for 7 days, (3) auto-transfer to Savings right after income. For a full answer, use Online mode.`
+    });
+  }
+
+  return insights;
+}
+
+/* =========================
+   Online AI Hook (API)
+   POST endpoint with JSON:
+   { state, question } -> { reply: string, insights: [{level,title,text}] }
+========================= */
+async function apiChat(endpoint, question){
+  const payload = { state, question };
+  const res = await fetch(endpoint, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(payload)
+  });
+  if(!res.ok) throw new Error("API error: " + res.status);
+  return await res.json();
+}
+
+/* =========================
+   AI UI
+========================= */
+function renderAI(items){
+  const box = $("aiResults");
+  if(!items || !items.length){
+    box.innerHTML = `<div class="muted small">No insights yet. Click “Run AI” or ask in chat.</div>`;
+    return;
+  }
+  const cls = (lvl)=> lvl==="bad" ? "bad" : (lvl==="warn" ? "warn" : "ok");
+  const icon = (lvl)=> lvl==="bad" ? "fa-circle-xmark" : (lvl==="warn" ? "fa-triangle-exclamation" : "fa-circle-check");
+  box.innerHTML = items.map(it=>`
+    <div class="ai-item">
+      <strong>
+        <span class="pill ${cls(it.level)}"><i class="fa-solid ${icon(it.level)}"></i> ${escapeHtml(it.level||"ok")}</span>
+        ${escapeHtml(it.title||"Insight")}
+      </strong>
+      <div class="muted small" style="margin-top:6px">${escapeHtml(it.text||"")}</div>
+    </div>
+  `).join("");
+}
+
+/* =========================
+   Chat UI
+========================= */
+function addMsg(role, text){
+  const log = $("chatLog");
+  const div = document.createElement("div");
+  div.className = "msg " + (role==="user" ? "user" : "ai");
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function chatSeed(){
+  $("chatLog").innerHTML = "";
+  addMsg("ai", "Hi! I’m MoneyPath AI. Ask me about saving, debt, goals, or spending leaks.");
+}
+
+async function sendChat(){
+  const input = $("chatInput");
+  const q = (input.value || "").trim();
+  if(!q) return;
+  input.value = "";
+  addMsg("user", q);
+
+  const mode = $("aiMode").value;
+  try{
+    if(mode === "offline"){
+      const insights = offlineInsights(q);
+      renderAI(insights);
+      const best = insights[0]?.text || "I analyzed your data. Check the insights panel.";
+      addMsg("ai", best);
+      return;
+    }
+
+    const endpoint = ($("apiEndpoint").value || "").trim();
+    if(!endpoint){
+      addMsg("ai", "Online mode needs an API endpoint. Add it above (server-proxy recommended).");
+      return;
+    }
+    addMsg("ai", "Thinking…");
+    const data = await apiChat(endpoint, q);
+    // Replace last "Thinking…" bubble
+    const log = $("chatLog");
+    log.lastChild.textContent = (data.reply || "Done. Check insights.");
+    if(data.insights) renderAI(data.insights);
+  }catch(err){
+    console.error(err);
+    addMsg("ai", "AI error: " + err.message);
+  }
+}
+
+/* =========================
+   Events
+========================= */
+$("btnSaveBudget").addEventListener("click", ()=>{
+  state.budget.income = Number($("income").value||0);
+  state.budget.limit = Number($("budgetLimit").value||0);
+  saveState(); renderAll();
+});
+
+$("btnAddGoal").addEventListener("click", ()=>{
+  const name = $("goalName").value.trim();
+  const target = Number($("goalTarget").value||0);
+  const monthly = Number($("goalMonthly").value||0);
+  const priority = $("goalPriority").value;
+
+  if(!name || !target || !monthly){
+    alert("Заполни Goal name, Target amount и Monthly contribution");
+    return;
+  }
+  state.goals.push({ id: uid(), name, target, monthly, priority });
+  $("goalName").value=""; $("goalTarget").value=""; $("goalMonthly").value="";
+  saveState(); renderAll();
+});
+
+$("btnAddTx").addEventListener("click", ()=>{
+  const type = $("txType").value;
+  let amount = Number($("txAmount").value||0); // KZT
+  let category = $("txCategory").value;
+  const date = $("txDate").value || todayISO();
+  const note = $("txNote").value.trim();
+
+  if(!amount){ alert("Amount обязателен"); return; }
+
+  if(type==="expense"){
+    const c = autoCategorize(note);
+    if(c) category = c;
+  }
+
+  state.tx.push({ id: uid(), type, amount, category, date, note });
+  $("txAmount").value=""; $("txNote").value="";
+  saveState(); renderAll();
+});
+
+$("btnAI").addEventListener("click", ()=>{
+  const items = offlineInsights("");
+  renderAI(items);
+});
+
+$("btnSeed").addEventListener("click", seed);
+
+$("btnReset").addEventListener("click", ()=>{
+  if(!confirm("Reset all data?")) return;
+  state = structuredClone(defaultState);
+  saveState(); renderAll();
+  renderAI([]);
+  chatSeed();
+});
+
+$("btnExport").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "moneypath-export.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+$("fileImport").addEventListener("change", async (e)=>{
+  const file = e.target.files?.[0];
+  if(!file) return;
+  try{
+    const txt = await file.text();
+    const obj = JSON.parse(txt);
+    state = Object.assign(structuredClone(defaultState), obj);
+    saveState(); renderAll();
+    alert("Imported!");
+  }catch{
+    alert("Invalid JSON file.");
+  }finally{
+    e.target.value = "";
+  }
+});
+
+$("currencySel").addEventListener("change", ()=>{
+  state.settings.displayCurrency = $("currencySel").value;
+  saveState(); renderAll();
+});
+$("usdRate").addEventListener("change", ()=>{
+  const r = Number($("usdRate").value || 0);
+  if(r > 0) state.settings.usdToKzt = r;
+  saveState(); renderAll();
+});
+
+$("btnSend").addEventListener("click", sendChat);
+$("chatInput").addEventListener("keydown", (e)=>{
+  if(e.key === "Enter"){
+    e.preventDefault();
+    sendChat();
+  }
+});
+
+/* =========================
+   Init
+========================= */
+$("txDate").value = todayISO();
+renderAll();
+renderAI([]);
+chatSeed();
+</script>
+</body>
+</html>
